@@ -1,0 +1,73 @@
+﻿<!doctype html>
+<html lang="es-AR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dado oculto · Laboratorio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:4vw;max-width:1100px;background:#f5f3eb;color:#162c29;font:16px/1.5 system-ui}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.055em;margin:0}
+small{font:bold 12px monospace;letter-spacing:.1em}
+main{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;margin:24px 0}
+section,article{padding:24px;border:1px solid #d7d9cf;border-radius:20px;background:white}
+article{background:#123933;color:white;display:flex;flex-direction:column;justify-content:center}
+video{width:100%;aspect-ratio:4/3;background:#092722;border-radius:12px;object-fit:contain}
+button,select{font:inherit;font-weight:600;padding:11px;border-radius:10px;border:1px solid #bccac3;background:white;color:inherit;cursor:pointer}
+button:disabled,select:disabled{opacity:.45;cursor:default}
+select,#start{width:100%;margin-top:10px}
+#start{background:#cbfa78;color:#123933;border:none}
+#faces{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+#prediction{font-size:36px;font-weight:bold;letter-spacing:-.04em}
+progress{width:100%;accent-color:#28755e}
+table{width:100%;text-align:left;border-collapse:collapse;white-space:nowrap}
+th,td{padding:10px;border-bottom:1px solid #ddd}
+#log select{margin:0;padding:6px;width:85px}
+section{overflow:auto}
+footer{margin:20px 0}
+button,select{min-height:46px;touch-action:manipulation}
+article,section{min-width:0}
+#faces button{padding:8px 0;font-size:20px}
+#counts{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center}
+#counts span{background:#edf2ea;border-radius:6px;padding:4px 0;font-size:14px}
+@media(max-width:750px){
+ body{padding:14px 12px 32px}
+ main{grid-template-columns:minmax(0,1fr);gap:12px;margin:14px 0}
+ section,article{padding:14px}
+ video{height:32vh;height:32svh}
+ p{margin:9px 0}
+ #status{font-size:15px}
+ #prediction{font-size:28px}
+ #exportData{font-size:14px;padding:8px}
+ #faces{grid-template-columns:repeat(3,1fr)}
+ #faces button{min-height:52px}
+ #score{font-size:14px}
+}
+</style>
+<header><div><small>EXPERIMENTO 01 / PERCEPCIÓN</small><h1>Dado oculto</h1></div><button id="exportData">Exportar JSON ↓</button></header>
+<main>
+<article>
+<video id="preview" autoplay muted playsinline></video>
+<p id="status" role="status">Apuntá la cámara a la taza. Al grabar, agitá y apoyá la taza sin levantarla.</p>
+<button id="start">Grabar 5 segundos</button>
+<input id="native" hidden type="file" accept="video/*" capture="environment">
+</article>
+<section>
+<label for="mode"><small>TIPO DE TIRADA</small></label>
+<select id="mode"><option>Calibración</option><option>Prueba ciega</option><option>Control sin audio</option><option>Control sin dado</option></select>
+<p id="counts"></p>
+<progress id="progress" max="10" value="0"></progress>
+<p id="score"></p>
+<div id="prediction" aria-live="polite"></div>
+<p id="guide"></p>
+<div id="faces"></div>
+<button id="empty" hidden>Confirmar taza vacía</button>
+</section>
+</main>
+<section><small>BITÁCORA LOCAL</small>
+<table><thead><tr><th>#</th><th>Tipo</th><th>Cara inicial</th><th>Predicción</th><th>Real</th><th>Acierto</th><th>Video</th></tr></thead><tbody id="log"></tbody></table></section>
+<footer>Los clips quedan en este navegador.<button id="reset">Borrar sesión</button></footer>
+<script>if(location.hostname==="127.0.0.1") location.replace("./"); else {const script=document.createElement("script");script.src="legacy.js";document.body.append(script)}</script>
+</html>
+
+

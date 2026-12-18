@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es-AR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dado oculto · Laboratorio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:4vw;max-width:1100px;background:#f5f3eb;color:#162c29;font:16px/1.5 system-ui}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.055em;margin:0}
+small{font:bold 12px monospace;letter-spacing:.1em}
+main{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;margin:24px 0}
+section,article{padding:24px;border:1px solid #d7d9cf;border-radius:20px;background:white}
+article{background:#123933;color:white;display:flex;flex-direction:column;justify-content:center}
+video{width:100%;aspect-ratio:4/3;background:#092722;border-radius:12px;object-fit:contain}
+button,select{font:inherit;font-weight:600;padding:11px;border-radius:10px;border:1px solid #bccac3;background:white;color:inherit;cursor:pointer}
+button:disabled,select:disabled{opacity:.45;cursor:default}
+select,#start{width:100%;margin-top:10px}
+#start{background:#cbfa78;color:#123933;border:none}
+#faces{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+#prediction{font-size:36px;font-weight:bold;letter-spacing:-.04em}
+progress{width:100%;accent-color:#28755e}
+table{width:100%;text-align:left;border-collapse:collapse;white-space:nowrap}
+th,td{padding:10px;border-bottom:1px solid #ddd}
+#log select{margin:0;padding:6px;width:85px}
+section{overflow:auto}
+footer{margin:20px 0}
+button,select{min-height:46px;touch-action:manipulation}
+article,section{min-width:0}
+#faces button{padding:8px 0;font-size:20px}
+#counts{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center}
+#counts span{background:#edf2ea;border-radius:6px;padding:4px 0;font-size:14px}
+@media(max-width:750px){
+ body{padding:14px 12px 32px}
+ main{grid-template-columns:minmax(0,1fr);gap:12px;margin:14px 0}
+ section,article{padding:14px}
+ video{height:32vh;height:32svh}
+ p{margin:9px 0}
+ #status{font-size:15px}
+ #prediction{font-size:28px}
+ #exportData{font-size:14px;padding:8px}
+ #faces{grid-template-columns:repeat(3,1fr)}
+ #faces button{min-height:52px}
+ #score{font-size:14px}
+}
+#upload{display:block;max-width:100%;margin-top:8px}
+#score{background:#edf2ea;border-radius:10px;padding:12px}
+#distribution{font-size:14px;margin-bottom:14px}
+#sound{accent-color:#28755e}
+#viewer{width:min(780px,96vw);padding:20px;border:0;border-radius:20px;color:inherit;background:#f5f3eb}
+#viewer::backdrop{background:#071e1bba}
+#viewer video{display:block;max-height:46vh;margin:12px auto;aspect-ratio:16/9}
+#viewer h2{margin:0;letter-spacing:-.04em}
+#wave{display:block;width:100%;height:112px;background:#123933;border-radius:10px;cursor:crosshair}
+#ticks{display:flex;justify-content:space-between;font:13px monospace;margin:6px 0}
+#audioStatus{margin:8px 0;font-size:15px}
+#log button{font-size:14px;padding:8px}
+#log .watch{background:#123933;color:white;margin-right:5px}
+#cameraBar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#camera{color:white;background:transparent;font-size:14px;padding:6px 10px;min-height:36px}
+#cameraState{font-size:14px}
+#take{border-top:1px solid #d7d9cf;margin-top:16px;padding-top:16px}
+#takeActions{display:flex;gap:8px;flex-wrap:wrap}
+#takeActions button{flex:1}
+#confirm{flex-basis:100%!important;background:#123933;color:#cbfa78}
+#sessions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0;padding:14px}
+#sessions select{margin:0;width:auto;flex:1}
+#promote{background:#123933;color:white}
+#resetSession{color:#8b362a}
+#sessionNotice{flex-basis:100%;margin:0;font-size:14px}
+</style>
+
+<link rel="stylesheet" href="panel.css">
+<script>if(location.hostname!=="127.0.0.1" && location.hostname!=="localhost") location.replace("legacy.html")</script>
+<header><div><small>LABORATORIO / VIDEO + SONIDO</small><h1>Dado oculto</h1></div>
+<div><button id="exportData">JSON ↓</button> <button id="archive">Videos y datos ↓</button></div></header>
+<section id="sessions">
+<label for="session"><small>SESIÓN</small></label>
+<select id="session" disabled></select>
+<button id="promote" disabled>Usar pruebas como calibración</button>
+<button id="resetSession" disabled>Reiniciar tiradas</button>
+<p id="sessionNotice" role="status"></p>
+</section>
+<section id="restoreBox" hidden><label>Importar una copia de «Videos y datos» en esta bitácora vacía
+<input type="file" id="restore" accept=".tar"></label></section>
+<main>
+<article>
+<div id="cameraBar"><span id="cameraState" role="status">Preparando cámara…</span>
+<button id="camera" disabled>Encender cámara</button></div>
+<video id="preview" autoplay muted playsinline></video>
+<p id="status" role="status">Cargando la bitácora…</p>
+<button id="start" disabled>Iniciar grabación · 5 s</button>
+</article>
+<section>
+<small id="phase"></small>
+<select id="mode" aria-label="Tipo de tirada">
+<option value="training">Agregar calibración</option>
+<option value="test">Prueba ciega</option>
+</select>
+<p id="score"></p>
+<label for="initial">Cara superior antes de agitar</label>
+<select id="initial"><option value="">Elegí la cara inicial</option></select>
+<p><label><input type="checkbox" id="sound" checked> Grabar con micrófono</label></p>
+<label id="importBox" hidden>O agregá un video de calibración (2–15 s)
+<input type="file" id="upload" accept="video/*"></label>
+<p id="guide"></p>
+<div id="take" hidden>
+<small>TOMA SIN CONFIRMAR</small>
+<p>Revisá el video y el sonido antes de guardar. Si reintentás, se descarta esta toma.</p>
+<div id="takeActions">
+<button id="inspect">▶ Ver toma</button>
+<button id="retake">Reintentar</button>
+<button id="confirm">Confirmar y guardar en bitácora</button>
+</div>
+</div>
+<div id="prediction" aria-live="polite"></div>
+<div id="distribution"></div>
+<div id="faces"></div>
+<button id="retry" hidden>Reintentar análisis</button>
+<button id="skip" hidden>Registrar fallo técnico</button>
+</section></main>
+<div id="panel"></div>
+<section><header><small>BITÁCORA LOCAL</small><button id="checkAudio">Comprobar audio</button><button id="review">Reanalizar históricos</button></header>
+<p id="audioSummary" role="status"></p>
+<table><thead><tr><th>#</th><th>Etapa</th><th>Cara inicial</th><th>Predicción</th><th>Real</th><th>Acierto</th><th>Sonido</th><th>Video</th></tr></thead><tbody id="log"></tbody></table></section>
+<footer>Los videos quedan en este navegador. Guardá una copia antes de borrar sus datos.</footer>
+<dialog id="viewer" aria-labelledby="clipTitle">
+<header><h2 id="clipTitle"></h2><form method="dialog"><button autofocus>Cerrar ×</button></form></header>
+<video id="playback" controls playsinline preload="metadata"></video>
+<p id="videoError" role="alert" hidden>El navegador no pudo reproducir este formato.</p>
+<header><small>OSCILOGRAMA · AMPLITUD</small><output id="clock"></output></header>
+<p id="audioStatus" role="status"></p>
+<div id="timeline" hidden>
+<canvas id="wave" width="1440" height="224" aria-label="Amplitud del sonido en el tiempo. Usá los controles del video para desplazarte."></canvas>
+<div id="ticks"></div>
+</div>
+<button id="retryAudio" hidden>Reintentar lectura</button>
+</dialog>
+<script src="models.js"></script><script src="panel.js"></script><script src="archive.js"></script><script src="viewer.js"></script><script src="app.js"></script>
+</html>
+

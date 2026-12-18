@@ -1,0 +1,30 @@
+#panel {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));
+  gap:16px;
+  margin:20px 0;
+  font-variant-numeric:tabular-nums;
+}
+#panel section {min-width:0; font-size:14px}
+#panel h3 {margin:0 0 14px; font-size:19px; letter-spacing:-.025em}
+#panel .face-counts {display:grid; grid-template-columns:repeat(6,1fr); gap:6px; text-align:center}
+#panel .face-counts b {display:block; font-size:19px}
+#panel .face-counts div {background:#edf5e6; border-radius:8px; padding:6px 0}
+#panel .model-score {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto 58px;
+  gap:5px 9px;
+  padding:8px;
+  align-items:center;
+  border-radius:8px;
+}
+#panel .primary {background:#edf5e6}
+#panel .model-score strong {text-align:right}
+#panel .meter {grid-column:1/-1; background:#e4e7df; border-radius:3px; overflow:hidden}
+#panel .meter div {height:5px; background:#28755e}
+#panel figure {margin:15px 0; font-size:13px}
+#panel svg {width:100%; display:block; margin:6px auto}
+#panel .matrix {overflow:auto; margin-top:18px}
+#panel caption {text-align:left; white-space:normal; padding-bottom:8px; font-weight:600}
+#panel th,#panel td {padding:6px 3px; text-align:center; font-size:14px}
+#panel th {background:#f5f3eb}

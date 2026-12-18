@@ -277,6 +277,7 @@ function renderLog(){
 }
 
 async function analyze(clip){
+  if(!usesLocalServer()) return browserAnalyze(clip)
   const response=await fetch("/analyze",{method:"POST",body:clip,signal:AbortSignal.timeout(60000)})
   if(response.status===501) throw Error("Reiniciá iniciar.py para activar el análisis local.")
   const result=await response.json()
@@ -285,7 +286,7 @@ async function analyze(clip){
 }
 
 async function processClip(row){
-  statusText("Video guardado. Analizando en la PC…")
+  statusText(usesLocalServer() ? "Video guardado. Analizando en la PC…" : "Video guardado. Analizando en el navegador…")
   const features=await analyze(row.clip)
   const samples=calibration()
   if(row.phase==="test" && row.calibrationId!==await calibrationId(samples)) throw Error("La calibración cambió. Registrá el fallo técnico y repetí la prueba.")

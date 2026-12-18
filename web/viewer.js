@@ -5,12 +5,17 @@ const audioLabels = {ok:"Con señal",silent:"Silencio",missing:"Sin pista",error
 
 async function readWaveform(clip,signal){
   if(waveformCache.has(clip)) return waveformCache.get(clip)
-  const timeout=AbortSignal.timeout(30000)
-  const response=await fetch("/waveform",{
-    method:"POST",body:clip,signal:signal ? AbortSignal.any([signal,timeout]) : timeout
-  })
-  if(!response.ok) throw Error()
-  const data=await response.json()
+  let data
+  if(!usesLocalServer()){
+    data=await browserWaveform(clip,signal)
+  } else {
+    const timeout=AbortSignal.timeout(30000)
+    const response=await fetch("/waveform",{
+      method:"POST",body:clip,signal:signal ? AbortSignal.any([signal,timeout]) : timeout
+    })
+    if(!response.ok) throw Error()
+    data=await response.json()
+  }
   if(data.status!=="missing" && (!["ok","silent"].includes(data.status) || !data.peaks?.length || !(data.duration>0))) throw Error()
   waveformCache.set(clip,data)
   return data

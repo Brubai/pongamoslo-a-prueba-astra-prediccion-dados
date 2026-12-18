@@ -71,7 +71,7 @@ article,section{min-width:0}
 </style>
 
 <link rel="stylesheet" href="panel.css">
-<script>if(location.hostname!=="127.0.0.1" && location.hostname!=="localhost") location.replace("legacy.html")</script>
+<script>if(!window.isSecureContext) location.replace("legacy.html")</script>
 <header><div><small>LABORATORIO / VIDEO + SONIDO</small><h1>Dado oculto</h1></div>
 <div><button id="exportData">JSON ↓</button> <button id="archive">Videos y datos ↓</button></div></header>
 <section id="sessions">
@@ -136,6 +136,6 @@ article,section{min-width:0}
 </div>
 <button id="retryAudio" hidden>Reintentar lectura</button>
 </dialog>
-<script src="models.js"></script><script src="panel.js"></script><script src="archive.js"></script><script src="viewer.js"></script><script src="app.js"></script>
+<script src="models.js"></script><script src="panel.js"></script><script src="archive.js"></script><script src="browser-analysis.js"></script><script src="viewer.js"></script><script src="app.js"></script>
 </html>
 
